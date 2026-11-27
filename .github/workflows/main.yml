@@ -29,14 +29,10 @@ jobs:
           tags: kristianwindsor/passgen.site:b${{ github.run_number }}, kristianwindsor/passgen.site:latest
       # deploy
       - name: Deploy to cluster
-        uses: steebchen/kubectl@v1.1.0
         env:
           KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
-        with:
-          args: set image --record deployment/passgen passgen=kristianwindsor/passgen.site:b${{ github.run_number }}
-      - name: Verify deployment
-        uses: steebchen/kubectl@v1.1.0
-        env:
-          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
-        with:
-          args: rollout status deployment/passgen
+        run: |
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          echo "$KUBE_CONFIG_DATA" | base64 -d > "$KUBECONFIG"
+          kubectl set image --record deployment/passgen passgen=kristianwindsor/passgen.site:b${{ github.run_number }}
+          kubectl rollout status deployment/passgen
